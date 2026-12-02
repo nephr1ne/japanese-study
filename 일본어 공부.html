@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>매일 일본어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly 15-minute daily study app for a gamer; bright, calm, encouraging
+   IDEA: a Japanese ラジオ体操 stamp card: every finished day earns a red 済 hanko
+   PICTURE: the stamp card grid and today's big kana inside a vermilion hanko ring
+   COLOUR and TYPE: white ground, indigo (藍) fields, vermilion (朱) accent; Zen Maru Gothic over Noto Sans KR
+   LAYOUT: app shell up to 720px, top band, stacked cards, fixed bottom tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1327);--ink:light-dark(#18203a,#eef0f8);--mute:light-dark(#5b6480,#a6aecb);
+--line:light-dark(#e2e6f0,#262f52);--soft:light-dark(#f2f4fa,#161d38);--card:light-dark(#ffffff,#131a33);
+--ai:light-dark(#1f2c5c,#1a2550);--ai2:light-dark(#2d3d7a,#24336a);--on:#ffffff;
+--shu:light-dark(#e0412c,#ff6249);--shusoft:light-dark(#fdebe7,#3b1d1f);--ok:light-dark(#1f7a4d,#5ed39a);--oksoft:light-dark(#e5f5ec,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.jp,.jpf{font-family:"Zen Maru Gothic","Noto Sans KR",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.shell{max-width:720px;margin:0 auto;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.top{background:var(--ai);color:var(--on);padding:calc(18px + env(safe-area-inset-top)) max(5vw,18px) 22px}
+.top .brand{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85}
+.top h1{font:900 clamp(30px,7vw,42px)/1.08 "Zen Maru Gothic","Noto Sans KR",sans-serif;margin:10px 0 4px;text-wrap:balance}
+.top p{margin:0;opacity:.85}
+.band{padding:20px max(5vw,18px)}
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--ai2);color:var(--on);border-radius:22px;padding:20px;margin-top:18px}
+.today small{opacity:.8}
+.today h2{font:900 22px/1.25 "Zen Maru Gothic","Noto Sans KR",sans-serif;margin:4px 0 14px;text-wrap:balance}
+.hanko{width:104px;height:104px;border-radius:50%;border:5px solid var(--shu);display:grid;place-items:center;font:900 54px/1 "Zen Maru Gothic",sans-serif;color:var(--on);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),transparent 60%)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--shu);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.light{background:#fff;color:#1f2c5c}
+.btn[disabled]{opacity:.5;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--soft);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:900 26px/1.1 "Zen Maru Gothic",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+h3{font:900 20px/1.3 "Zen Maru Gothic","Noto Sans KR",sans-serif;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;background:var(--soft);border-radius:20px;padding:14px;border:2px dashed var(--line)}
+.cell{text-decoration:none;aspect-ratio:1;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative;font-weight:700;font-size:15px;color:var(--mute);padding:0}
+.cell.now{border:2.5px solid var(--shu);color:var(--ink)}
+.cell.future{opacity:.55}
+.cell .st{position:absolute;inset:8%;}
+.st svg{width:100%;height:100%;display:block}
+.cell.done{color:transparent}
+.stamp-in{animation:press .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes press{0%{transform:scale(1.8) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stamp-in{animation:none}}
+.list a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:56px}
+.list .num{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:900}
+.list .num.d{background:var(--shu);color:#fff}
+.list small{color:var(--mute);display:block;font-size:13px}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.ok{background:var(--oksoft);color:var(--ok)}
+.sec{font-size:13px;font-weight:700;color:var(--shu);margin:0 0 6px}
+.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kgrid.wide{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.k{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px}
+.k b{font:700 26px/1.1 "Zen Maru Gothic",sans-serif}
+.k span{font-size:13px;color:var(--mute)}
+.k.empty{border:0;background:transparent}
+.k.on{background:var(--shusoft);border-color:var(--shu)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .j{font:700 20px/1.35 "Zen Maru Gothic","Noto Sans KR",sans-serif}
+.row .r{color:var(--shu);font-size:14px}
+.row .m{color:var(--mute);font-size:14px}
+.say{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);display:grid;place-items:center}
+.say svg{width:20px;height:20px}
+.say.playing{background:var(--shu);color:#fff}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:86%;padding:10px 14px;border-radius:18px;background:var(--soft)}
+.bub.me{align-self:flex-end;background:var(--shusoft);border-bottom-right-radius:6px}
+.bub.you{border-bottom-left-radius:6px}
+.bub .who{font-size:12px;color:var(--mute)}
+.bub .j{font:700 18px/1.4 "Zen Maru Gothic","Noto Sans KR",sans-serif}
+.bub .r{font-size:13px;color:var(--shu)}
+.bub .m{font-size:14px;color:var(--mute)}
+.point{background:var(--ai);color:var(--on);border-radius:20px;padding:18px;margin-bottom:14px}
+.point .sec{color:#ffb4a8}
+.pr{padding:12px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border:0}
+.ans{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--oksoft);color:var(--ok);font-weight:700}
+.q{margin-bottom:16px}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{min-height:46px;text-align:start;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.opt.right{border-color:var(--ok);background:var(--oksoft);color:var(--ok);font-weight:700}
+.opt.wrong{border-color:var(--shu);background:var(--shusoft);color:var(--shu)}
+.mission{border:2px solid var(--shu);border-radius:20px;padding:18px;margin-bottom:14px}
+.mission .j{font:900 22px/1.35 "Zen Maru Gothic","Noto Sans KR",sans-serif;margin:4px 0}
+.donebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 18px}
+.note{font-size:14px;color:var(--mute)}
+.pager{display:flex;justify-content:space-between;gap:10px}
+.seg{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:14px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:500}
+.chip.on{background:var(--ai);border-color:var(--ai);color:#fff}
+.big{font:900 clamp(88px,26vw,132px)/1 "Zen Maru Gothic",sans-serif;text-align:center;margin:10px 0 18px}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qopts .opt{text-align:center;font-size:20px;font-weight:700;min-height:58px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700;border-radius:12px}
+.tabs a b{font:900 20px/1 "Zen Maru Gothic",sans-serif}
+.tabs a.on{color:var(--shu)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--shu);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.back{color:var(--on);text-decoration:none;font-size:14px;opacity:.85;display:inline-flex;min-height:44px;align-items:center}
+@media(max-width:420px){.hanko{width:84px;height:84px;font-size:44px}.today{padding:16px}.k b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="shell" id="app"><div class="top"><div class="brand"><span>매일 일본어</span></div><h1>불러오는 중…</h1></div></div>
+<nav class="tabs" aria-label="메뉴"><div>
+<a href="#home" data-t="home"><b>家</b>홈</a>
+<a href="#lessons" data-t="lessons"><b>課</b>레슨</a>
+<a href="#kana" data-t="kana"><b>あ</b>글자</a>
+<a href="#quiz" data-t="quiz"><b>問</b>퀴즈</a>
+<a href="#phrases" data-t="phrases"><b>話</b>표현</a>
+</div></nav>
+<script>
+{
+const START=new Date(2026,11,2);
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const STAMP='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--shu)" stroke-width="7"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" fill="var(--shu)" font-family="Zen Maru Gothic,sans-serif">済</text></svg>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- kana data ---------- */
+const R={};
+const base="あ아い이う우え에お오か카き키く쿠け케こ코さ사し시す스せ세そ소た타ち치つ츠て테と토な나に니ぬ누ね네の노は하ひ히ふ후へ헤ほ호ま마み미む무め메も모や야ゆ유よ요ら라り리る루れ레ろ로わ와を오ん응が가ぎ기ぐ구げ게ご고ざ자じ지ず즈ぜ제ぞ조だ다ぢ지づ즈で데ど도ば바び비ぶ부べ베ぼ보ぱ파ぴ피ぷ푸ぺ페ぽ포";
+for(let i=0;i<base.length;i+=2)R[base[i]]=base[i+1];
+const yo="きゃ캬きゅ큐きょ쿄しゃ샤しゅ슈しょ쇼ちゃ챠ちゅ츄ちょ쵸にゃ냐にゅ뉴にょ뇨ひゃ햐ひゅ휴ひょ효みゃ먀みゅ뮤みょ묘りゃ랴りゅ류りょ료ぎゃ갸ぎゅ규ぎょ교じゃ쟈じゅ쥬じょ죠びゃ뱌びゅ뷰びょ뵤ぴゃ퍄ぴゅ퓨ぴょ표";
+const YO=[];for(let i=0;i<yo.length;i+=3){R[yo.slice(i,i+2)]=yo[i+2];YO.push(yo.slice(i,i+2))}
+Object.assign(R,{"っ":"(끊기)","ッ":"(끊기)","ー":"(길게)","ヴァ":"바","ファ":"화","ティ":"티","ジェ":"제","チェ":"체"});
+const toK=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const toH=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const rd=c=>R[c]||R[toH(c)]||'';
+const ROWS=["あいうえお","かきくけこ","さしすせそ","たちつてと","なにぬねの","はひふへほ","まみむめも","や_ゆ_よ","らりるれろ","わ___を","ん____"];
+const DAKU=["がぎぐげご","ざじずぜぞ","だぢづでど","ばびぶべぼ","ぱぴぷぺぽ"];
+const POOL=[...ROWS.join('')+DAKU.join('')].filter(c=>c!=='_'&&!'ぢづを'.includes(c));
+
+/* ---------- lessons 1-10 ---------- */
+const L=[
+{d:1,t:"あ행·か행 + 첫 인사",kana:[..."あいうえおかきくけこ"],note:"あ행은 모음, か행은 k + 모음이에요. う는 '우'와 '으' 사이 소리로, 입술을 덜 내밀어요.",
+w:[["こえ","코에","목소리"],["かお","카오","얼굴"],["いえ","이에","집"],["きく","키쿠","듣다"],["あかい","아카이","빨갛다"]],
+s:[["こんにちは","콘니치와","안녕하세요 (낮)"],["こんばんは","콤방와","안녕하세요 (저녁). 게임할 때 가장 많이 써요"],["はじめまして","하지메마시테","처음 뵙겠습니다"],["よろしくお願いします","요로시쿠 오네가이시마스","잘 부탁해요"],["よろしく！","요로시쿠","잘 부탁해! (짧게)"]],
+dl:[["친구","こんばんは！","콤방와!","안녕하세요!"],["나","こんばんは！はじめまして。","콤방와! 하지메마시테.","안녕하세요! 처음 뵙겠습니다."],["친구","はじめまして！よろしくお願いします。","하지메마시테! 요로시쿠 오네가이시마스.","처음 뵙겠습니다! 잘 부탁해요."],["나","よろしくお願いします！","요로시쿠 오네가이시마스!","잘 부탁해요!"],["친구","よろしく〜！","요로시쿠~!","잘 부탁해~!"]],
+p:"こんにちは와 こんばんは의 마지막 は는 '하'가 아니라 '와'로 읽어요. \"오늘은~\", \"오늘 밤은~\"이라는 말에서 나온 인사라서 조사 は(은/는)처럼 읽는 거예요. 아침 인사는 おはようございます(오하요- 고자이마스)예요.",
+pr:[["아침 9시에 디스코드에 들어갈 때 인사는?","おはようございます (오하요- 고자이마스)"],["친해진 게임 친구에게 짧게 '잘 부탁해!'","よろしく！ (요로시쿠)"]],
+q:[["「こえ」의 뜻은?",["목소리","얼굴","집","듣다"],0],["저녁 9시에 파티에 들어가며 하는 인사는?",["おはようございます","こんにちは","こんばんは","はじめまして"],2],["こんにちは의 마지막 は는 어떻게 읽을까요?",["하","와","아","바"],1]],
+m:["こんばんは！よろしくお願いします！","콤방와! 요로시쿠 오네가이시마스!","안녕하세요! 잘 부탁해요!"]},
+{d:2,t:"さ행·た행 + 이름 말하기",kana:[..."さしすせそたちつてと"],note:"し는 '시'(shi), つ는 '츠'(tsu)예요. つ는 한국어에 없는 소리라 '쯔'와 '츠' 사이로 내요.",
+w:[["すし","스시","초밥"],["あさ","아사","아침"],["そと","소토","바깥"],["うた","우타","노래"],["たかい","타카이","높다, 비싸다"]],
+s:[["チェヒョンです。","체횬데스","채현이에요. (닉네임으로 바꿔도 돼요)"],["わたしはチェヒョンです。","와타시와 체횬데스","저는 채현이에요."],["お名前は？","오나마에와?","이름이 뭐예요?"],["ユウさんですか？","유-산데스카?","유 님이세요?"],["ユウさん、よろしくお願いします。","유-상, 요로시쿠 오네가이시마스","유 님, 잘 부탁해요."]],
+dl:[["친구","お名前は？","오나마에와?","이름이 뭐예요?"],["나","チェヒョンです。","체횬데스.","채현이에요."],["친구","チェヒョンさん！ユウです。","체횬상! 유-데스.","채현 님! 저는 유예요."],["나","ユウさん、よろしくお願いします！","유-상, 요로시쿠 오네가이시마스!","유 님, 잘 부탁해요!"],["친구","よろしく！","요로시쿠!","잘 부탁해!"]],
+p:"です는 '~예요, ~입니다'예요. 상대 이름 뒤에는 さん(상)을 붙여서 '~님, ~씨'처럼 불러요. 내 이름에는 さん을 붙이지 않아요.",
+pr:[["내 닉네임으로 '저는 ○○예요' 말하기","わたしは(닉네임)です。 (와타시와 ○○데스)"],["'타나카 님, 잘 부탁해요' (타나카=田中)","田中さん、よろしくお願いします。 (타나카상, 요로시쿠 오네가이시마스)"]],
+q:[["「すし」는 어떻게 읽을까요?",["스시","수지","사시","스치"],0],["상대 이름 뒤에 붙이는 말은?",["さん","です","は","か"],0],["「お名前は？」의 뜻은?",["이름이 뭐예요?","몇 살이에요?","어디 살아요?","뭐 해요?"],0]],
+m:["(닉네임)です。よろしくお願いします！","(닉네임)데스. 요로시쿠 오네가이시마스!","○○예요. 잘 부탁해요!"]},
+{d:3,t:"な행·は행 + 한국인이라고 말하기",kana:[..."なにぬねのはひふへほ"],note:"ふ는 '후'인데 입술을 살짝만 모아 바람을 내듯 소리 내요. は·へ가 조사로 쓰일 때는 '와'·'에'로 읽어요.",
+w:[["なに","나니","뭐"],["ねこ","네코","고양이"],["ひと","히토","사람"],["ほし","호시","별"],["はな","하나","꽃"]],
+s:[["韓国人です。","캉코쿠진데스","한국인이에요."],["韓国から来ました。","캉코쿠카라 키마시타","한국에서 왔어요."],["日本人ですか？","니혼진데스카?","일본인이에요?"],["はい、そうです。","하이, 소-데스","네, 맞아요."],["日本語はまだ下手です。","니홍고와 마다 헤타데스","일본어는 아직 서툴러요."]],
+dl:[["친구","どこから来ましたか？","도코카라 키마시타카?","어디서 왔어요?"],["나","韓国から来ました。韓国人です。","캉코쿠카라 키마시타. 캉코쿠진데스.","한국에서 왔어요. 한국인이에요."],["친구","へえ！日本語上手ですね！","헤-! 니홍고 죠-즈데스네!","오! 일본어 잘하시네요!"],["나","いえいえ、まだ下手です。","이에이에, 마다 헤타데스.","아니에요, 아직 서툴러요."],["친구","大丈夫ですよ！","다이죠-부데스요!","괜찮아요!"]],
+p:"나라 이름 + 人(じん, 진)은 '그 나라 사람'이에요: 韓国人(캉코쿠진), 日本人(니혼진). 문장 끝에 か를 붙이면 질문이 돼요: です → ですか？",
+pr:[["'일본인이에요?'를 일본어로","日本人ですか？ (니혼진데스카?)"],["'중국에서 왔어요' (중국=中国 츄-고쿠)","中国から来ました。 (츄-고쿠카라 키마시타)"]],
+q:[["「ねこ」의 뜻은?",["고양이","개","사람","별"],0],["문장 끝에 붙여서 질문으로 만드는 글자는?",["か","は","の","ね"],0],["「下手です」의 뜻은?",["서툴러요","잘해요","좋아요","싫어요"],0]],
+m:["韓国人です！よろしく！","캉코쿠진데스! 요로시쿠!","한국인이에요! 잘 부탁해!"]},
+{d:4,t:"ま·や·ら·わ행·ん + 대학생이라고 말하기",kana:[..."まみむめもやゆよらりるれろわをん"],note:"ら행은 혀를 가볍게 튕기는 한국어 'ㄹ' 소리예요. を는 '오'로 읽고 조사(을/를)로만 써요. ん은 뒤 소리에 따라 ㄴ·ㅁ·ㅇ처럼 들려요.",
+w:[["やま","야마","산"],["ゆめ","유메","꿈"],["みみ","미미","귀"],["よる","요루","밤"],["わたし","와타시","나, 저"]],
+s:[["大学生です。","다이가쿠세-데스","대학생이에요."],["1年生です。","이치넨세-데스","1학년이에요."],["学生ですか？","가쿠세-데스카?","학생이에요?"],["社会人です。","샤카이진데스","직장인이에요."],["夜はゲームしてます。","요루와 게-무 시테마스","밤에는 게임해요."]],
+dl:[["친구","学生ですか？","가쿠세-데스카?","학생이에요?"],["나","はい、大学生です。1年生です。","하이, 다이가쿠세-데스. 이치넨세-데스.","네, 대학생이에요. 1학년이에요."],["친구","いいですね！ぼくは社会人です。","이-데스네! 보쿠와 샤카이진데스.","좋네요! 저는 직장인이에요."],["나","そうなんですね！","소-난데스네!","그렇군요!"]],
+p:"1年生(이치넨세-)은 1학년, 2年生(니넨세-)은 2학년이에요. 일본에서는 직장인을 社会人(샤카이진, 사회인)이라고 해요. 게임 친구 중에 社会人이 많아서 자주 듣게 될 거예요.",
+pr:[["'고등학생이에요' (고등학생=高校生 코-코-세-)","高校生です。 (코-코-세-데스)"],["'2학년이에요'","2年生です。 (니넨세-데스)"]],
+q:[["「よる」의 뜻은?",["밤","아침","산","꿈"],0],["「を」는 어떻게 읽을까요?",["오","워","우","요"],0],["일본어로 '직장인'은?",["社会人","学生","大学生","日本人"],0]],
+m:["大学生です。夜はゲームしてます！","다이가쿠세-데스. 요루와 게-무 시테마스!","대학생이에요. 밤에는 게임해요!"]},
+{d:5,t:"탁음·반탁음 + 고마워·미안해",kana:[..."がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"],note:"점 두 개(゛)를 찍으면 소리가 탁해져요: か(카) → が(가). 동그라미(゜)는 は행에만 붙어서 ぱ(파)가 돼요. ぢ·づ는 じ·ず와 소리가 같아서 거의 안 써요.",
+w:[["ありがとう","아리가토-","고마워"],["ごめん","고멘","미안"],["ぶき","부키","무기"],["ぼく","보쿠","나 (남자)"],["でんわ","뎅와","전화"]],
+s:[["ありがとう！","아리가토-!","고마워!"],["ありがとうございます。","아리가토- 고자이마스","감사합니다."],["ごめん！","고멘!","미안!"],["すみません。","스미마셍","죄송해요."],["どういたしまして。","도-이타시마시테","천만에요."]],
+dl:[["친구","ナイス！","나이스!","나이스!"],["나","ありがとう！さっきはごめん。","아리가토-! 삭키와 고멘.","고마워! 아까는 미안."],["친구","ドンマイ！大丈夫！","돈마이! 다이죠-부!","신경 쓰지 마! 괜찮아!"],["나","ありがとうございます！","아리가토- 고자이마스!","감사합니다!"]],
+p:"친구에게는 ありがとう·ごめん, 처음 만난 사람에게는 ありがとうございます·すみません이 자연스러워요. 게임 중에는 짧은 말이 빨라서 ありがとう·ごめん을 많이 써요.",
+pr:[["처음 만난 팀원이 무기를 사 줬을 때 정중하게","ありがとうございます！ (아리가토- 고자이마스!)"],["친한 친구에게 '아까 미안'","さっきはごめん！ (삭키와 고멘!)"]],
+q:[["か에 점 두 개를 찍은 が는?",["가","카","하","파"],0],["「ごめん」의 뜻은?",["미안","고마워","괜찮아","잘했어"],0],["ぱ에 붙은 동그라미(゜)가 만드는 소리는?",["ㅍ","ㅂ","ㅎ","ㄷ"],0]],
+m:["ありがとう！","아리가토-!","고마워! (도움받으면 바로 쳐 보기)"]},
+{d:6,t:"요음·촉음·장음 + 네·아니요·맞장구",kana:["きゃ","きゅ","きょ","しゃ","しゅ","しょ","ちゃ","ちゅ","ちょ","じゃ","じゅ","じょ","っ"],note:"작은 ゃ·ゅ·ょ는 앞 글자와 합쳐 한 소리가 돼요: き+ゃ → きゃ(캬). 작은 っ는 받침처럼 한 박자 끊어요: いっしょ(잇쇼). おう·えい 같은 장음은 길게 읽어요: きょう(쿄-).",
+w:[["ちょっと","춋토","조금, 잠깐"],["いっしょ","잇쇼","같이"],["きょう","쿄-","오늘"],["しょうぶ","쇼-부","승부"],["じゃあね","쟈-네","안녕 (헤어질 때)"]],
+s:[["はい","하이","네"],["いいえ","이-에","아니요"],["そうですね","소-데스네","그렇네요"],["なるほど","나루호도","아하, 그렇구나"],["ほんとうですか？","혼토-데스카?","정말이에요?"]],
+dl:[["친구","今日、いっしょにやりますか？","쿄-, 잇쇼니 야리마스카?","오늘 같이 할래요?"],["나","はい！やりましょう！","하이! 야리마쇼-!","네! 해요!"],["친구","今日はAから行きましょう。","쿄-와 에-카라 이키마쇼-.","오늘은 A부터 가요."],["나","なるほど、そうですね！","나루호도, 소-데스네!","아하, 그래요!"]],
+p:"장음을 짧게 읽으면 뜻이 바뀔 수 있어요: おばさん(오바상, 아주머니)과 おばあさん(오바-상, 할머니). 작은 っ도 빼먹으면 다른 말이 돼요.",
+pr:[["「ちょっと」를 소리 내어 읽기: 어디서 끊길까요?","춋-토: っ에서 한 박자 쉬어요"],["상대 말에 '그렇네요'로 맞장구","そうですね (소-데스네)"]],
+q:[["「きょう」는 어떻게 읽을까요?",["쿄-","키요우","키요","교"],0],["「いいえ」의 뜻은?",["아니요","네","좋아요","몰라요"],0],["작은 っ의 역할은?",["한 박자 끊기","소리를 길게","질문 만들기","존댓말"],0]],
+m:["なるほど！","나루호도!","아하! (작전 설명 들으면 맞장구치기)"]},
+{d:7,t:"가타카나 ア~ト + 게임 단어",kana:[..."アイウエオカキクケコサシスセソタチツテト"],note:"가타카나는 외래어와 게임 용어에 써요. シ(시)와 ツ(츠)가 헷갈리는데, シ는 점이 왼쪽에 세로로, ツ는 위에 가로로 찍혀요.",
+w:[["サイト","사이토","사이트 (A·B 사이트)"],["スコア","스코아","점수"],["テスト","테스토","테스트"],["アイス","아이스","아이스크림"],["セット","셋토","세트"]],
+s:[["Aサイトに行こう","에-사이토니 이코-","A 사이트로 가자"],["ナイス！","나이스!","나이스!"],["ゲームしよう","게-무 시요-","게임하자"],["チームで勝とう","치-무데 카토-","팀으로 이기자"],["スキルがない","스키루가 나이","스킬이 없어"]],
+dl:[["친구","ゲームしよう！","게-무 시요-!","게임하자!"],["나","いいよ！","이-요!","좋아!"],["친구","今日はAサイトね。","쿄-와 에-사이토네.","오늘은 A 사이트야."],["나","OK！スキル、あるよ。","오-케-! 스키루, 아루요.","오케이! 스킬 있어."],["친구","ナイス！","나이스!","나이스!"]],
+p:"영어에서 온 게임 단어는 대부분 가타카나로 써요. 영어 발음을 일본어 소리로 바꾸면 돼요: skill → スキル(스키루), team → チーム(치-무), site → サイト(사이토).",
+pr:[["'B 사이트'를 일본어로","Bサイト (비-사이토)"],["'스킬 있어?'를 반말로","スキルある？ (스키루 아루?)"]],
+q:[["「サイト」는 어떻게 읽을까요?",["사이토","사이또","시이토","사이츠"],0],["シ와 ツ 중에서 '츠'는?",["ツ","シ"],0],["가타카나는 주로 어디에 쓸까요?",["외래어·게임 용어","조사","존댓말","한자 읽기"],0]],
+m:["ナイス！","나이스!","나이스! (가타카나로 채팅 쳐 보기)"]},
+{d:8,t:"가타카나 ナ~ン + 이름 물어보기",kana:[..."ナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"],note:"ン(응)과 ソ(소)가 헷갈려요. ン은 아래에서 위로 삐치고, ソ는 위에서 아래로 내려 그어요. ヘ는 히라가나 へ와 거의 같아요.",
+w:[["ネオン","네온","네온 (요원)"],["レイナ","레이나","레이나 (요원)"],["ヨル","요루","요루 (요원)"],["ハーバー","하-바-","하버 (요원)"],["ランク","랑쿠","랭크"]],
+s:[["名前は何ですか？","나마에와 난데스카?","이름이 뭐예요?"],["何て呼べばいいですか？","난테 요베바 이-데스카?","뭐라고 부르면 돼요?"],["チェって呼んで！","체테 욘데!","'체'라고 불러!"],["メインは誰ですか？","메인와 다레데스카?","주 요원이 누구예요?"],["ランクは何ですか？","랑쿠와 난데스카?","랭크가 뭐예요?"]],
+dl:[["나","名前は何ですか？","나마에와 난데스카?","이름이 뭐예요?"],["친구","ユウです。ユウって呼んでください。","유-데스. 유-테 욘데 쿠다사이.","유예요. 유라고 불러 주세요."],["나","ユウさん！メインは誰ですか？","유-상! 메인와 다레데스카?","유 님! 주 요원이 누구예요?"],["친구","レイナです！","레이나데스!","레이나예요!"],["나","いいですね！","이-데스네!","좋네요!"]],
+p:"何(なん)ですか？는 '뭐예요?', 誰(だれ)ですか？는 '누구예요?'예요. ○○って呼んで는 '○○라고 불러 줘'라는 뜻이에요. 일본 게이머는 닉네임을 줄여서 부르는 일이 많아요.",
+pr:[["'랭크가 뭐예요?' 대신 '메인이 누구예요?'","メインは誰ですか？ (메인와 다레데스카?)"],["내 주 요원 말하기 (예: 아이소)","メインはアイソです。 (메인와 아이소데스)"]],
+q:[["「ネオン」은 어떻게 읽을까요?",["네온","네소","녜온","네오"],0],["「誰ですか？」의 뜻은?",["누구예요?","뭐예요?","어디예요?","언제예요?"],0],["ン과 비슷하게 생겨서 헷갈리는 글자는?",["ソ","ナ","ハ","ル"],0]],
+m:["メインは誰ですか？","메인와 다레데스카?","주 요원이 누구예요? (파티원에게 물어보기)"]},
+{d:9,t:"가타카나 탁음·장음 + 좋아하는 것 말하기",kana:[..."ガギグゲゴザジズゼゾダデドバビブベボパピプペポ","ー","ヴァ","ファ","ティ","ジェ","チェ"],note:"ー는 앞 소리를 길게 늘여요: ゲーム(게-무). 작은 ァ·ィ·ェ를 붙여 외래어 소리를 만들어요: ヴァンダル(반다루), ファントム(환토무), ジェット(젯토).",
+w:[["ゲーム","게-무","게임"],["ヴァンダル","반다루","반달"],["ファントム","환토무","팬텀"],["ジェット","젯토","제트 (요원)"],["デュエリスト","듀에리스토","타격대"]],
+s:[["ゲームが好きです。","게-무가 스키데스","게임을 좋아해요."],["ジェットが好きです。","젯토가 스키데스","제트를 좋아해요."],["何が好きですか？","나니가 스키데스카?","뭘 좋아해요?"],["ヴァンダルとファントム、どっち派？","반다루토 환토무, 돗치하?","반달이랑 팬텀 중 어느 파야?"],["わたしもです！","와타시모데스!","저도요!"]],
+dl:[["친구","何が好きですか？","나니가 스키데스카?","뭘 좋아해요?"],["나","ゲームが好きです！ジェットが好きです。","게-무가 스키데스! 젯토가 스키데스.","게임을 좋아해요! 제트를 좋아해요."],["친구","わたしもです！ヴァンダルとファントム、どっち派？","와타시모데스! 반다루토 환토무, 돗치하?","저도요! 반달이랑 팬텀 중 어느 파예요?"],["나","ヴァンダル派です！","반다루하데스!","반달파예요!"]],
+p:"○○が好きです는 '○○를 좋아해요'예요. 한국어는 '을/를'인데 일본어는 が를 써요. ~派(하)는 '~파'라는 뜻이에요.",
+pr:[["'애니를 좋아해요' (애니=アニメ 아니메)","アニメが好きです。 (아니메가 스키데스)"],["'저도 팬텀파예요'","わたしもファントム派です。 (와타시모 환토무하데스)"]],
+q:[["「ゲーム」의 ー는?",["앞 소리를 길게","한 박자 끊기","질문 표시","소리 안 냄"],0],["ヴァンダル__好きです. 빈칸에 들어갈 말은?",["が","に","で","へ"],0],["「どっち派？」의 뜻은?",["어느 쪽파?","어디 가?","누구야?","왜?"],0]],
+m:["ヴァンダルとファントム、どっち派？","반다루토 환토무, 돗치하?","반달이랑 팬텀 중 어느 파야?"]},
+{d:10,t:"총복습 + 30초 자기소개",kana:[],note:"",w:[],
+s:[["はじめまして。","하지메마시테","처음 뵙겠습니다."],["チェヒョンです。","체횬데스","채현이에요."],["韓国人です。大学生です。","캉코쿠진데스. 다이가쿠세-데스.","한국인이에요. 대학생이에요."],["ゲームが好きです。","게-무가 스키데스","게임을 좋아해요."],["日本語はまだ下手ですが、よろしくお願いします！","니홍고와 마다 헤타데스가, 요로시쿠 오네가이시마스!","일본어는 아직 서툴지만 잘 부탁해요!"]],
+dl:[["친구","はじめまして！ユウです。","하지메마시테! 유-데스.","처음 뵙겠습니다! 유예요."],["나","はじめまして。チェヒョンです。韓国人です。","하지메마시테. 체횬데스. 캉코쿠진데스.","처음 뵙겠습니다. 채현이에요. 한국인이에요."],["친구","へえ、韓国から！","헤-, 캉코쿠카라!","오, 한국에서!"],["나","はい、大学生です。ゲームが好きです。日本語はまだ下手ですが、よろしくお願いします！","하이, 다이가쿠세-데스. 게-무가 스키데스. 니홍고와 마다 헤타데스가, 요로시쿠 오네가이시마스!","네, 대학생이에요. 게임을 좋아해요. 일본어는 아직 서툴지만 잘 부탁해요!"],["친구","よろしく！上手ですよ！","요로시쿠! 죠-즈데스요!","잘 부탁해! 잘하는데요!"]],
+p:"자기소개 순서: 인사 → 이름 → 나라 → 학생 → 좋아하는 것 → よろしく. ~ですが는 '~지만'이라는 뜻이에요.",
+pr:[["내 정보로 자기소개 5문장 소리 내어 말하기 (30초)","はじめまして。○○です。韓国人です。大学生です。○○が好きです。よろしくお願いします！"],["'일본어는 아직 공부 중이에요' (공부 중=勉強中 벵쿄-츄-)","日本語はまだ勉強中です。 (니홍고와 마다 벵쿄-츄-데스)"]],
+q:[["처음 만났을 때 첫 인사는?",["はじめまして","おやすみ","ごめん","ありがとう"],0],["'~지만'에 해당하는 것은?",["~ですが","~ですか","~です","~でした"],0],["「韓国から来ました」의 뜻은?",["한국에서 왔어요","한국에 가요","한국인이에요","한국을 좋아해요"],0]],
+m:["はじめまして！韓国人です。よろしくお願いします！","하지메마시테! 캉코쿠진데스. 요로시쿠 오네가이시마스!","처음 뵙겠습니다! 한국인이에요. 잘 부탁해요! (디스코드 자기소개에 올리기)"]}
+];
+const TOP=["몇 시에 해요? (시간 말하기)","같이 할래요? (〜ませんか / 〜しよう)","할 수 있어요·못해요 (できる)","하고 싶어요 (〜たい)","어제 뭐 했어요? (〜ました)","이유 말하기 (〜から)","부탁하기 (〜てください)","지금 하는 중 (〜ている)","허락 구하기 (〜てもいい？)","반말 기초 1 (だ・る)","반말 기초 2 (た형・ない형)","감정 표현 (楽しい・悔しい)","평가하기 (うまい・強い・難しい)","비교 (〜より・いちばん)","경험 (〜たことある)","계획 (〜つもり)","추측 (〜かも・〜と思う)","리액션 심화 (マジ？・それな・たしかに)","되묻기·확인 (〜ってこと？)","복습: 게임 파티 상황극","취미 이야기","음식 이야기","학교·전공 이야기","사는 곳·날씨","애니·음악·일본 문화","디스코드 통화방 대화","칭찬·감사 심화","사과·늦었을 때","약속 잡기","정중하게 거절하기 (また今度)","게임 작전 상의 1 (どうする？)","게임 작전 상의 2 (〜したほうがいい)","랭크·실력 이야기","농담·장난 표현","복습: 디스코드 상황극"];
+const topic=n=>n<=10?L[n-1].t:n<=45?TOP[n-11]:(n%2?"새로운 생활·게임 상황 회화":"복습: "+TOP[((n-46)/2)%34]);
+
+/* ---------- phrases ---------- */
+const PH={"인사":[["よろしくお願いします","요로시쿠 오네가이시마스","잘 부탁해요"],["よろしく","요로시쿠","잘 부탁해"],["お疲れ様です","오츠카레사마데스","수고했어요"],["ありがとう","아리가토-","고마워"],["ごめん","고멘","미안"],["大丈夫です","다이죠-부데스","괜찮아요"],["ちょっと離席します","춋토 리세키시마스","잠깐 자리 비울게요"],["戻りました","모도리마시타","돌아왔어요"]],
+"칭찬":[["ナイス！","나이스","나이스!"],["ナイスクラッチ","나이스 쿠랏치","나이스 클러치"],["うますぎ","우마스기","너무 잘해"],["ドンマイ","돈마이","괜찮아, 신경 쓰지 마"],["惜しい","오시-","아깝다"],["助かった！","타스캇타","덕분에 살았어"]],
+"콜":[["B 2人","비- 후타리","B에 2명"],["裏気をつけて","우라 키오 츠케테","뒤(플랭크) 조심해"],["1人削った","히토리 케즛타","1명 맞췄어"],["ワンショ","완쇼","한 방이면 죽어"],["残り1人","노코리 히토리","1명 남았어"],["設置します","셋치시마스","스파이크 설치할게"],["解除します","카이죠시마스","해제할게"]],
+"작전":[["どこ行きますか？","도코 이키마스카?","어디 갈까요?"],["A行こう","에- 이코-","A 가자"],["待って","맛테","기다려"],["引こう","히코-","빼자"],["詰めよう","츠메요-","밀자"],["ウルトあります","우루토 아리마스","궁 있어요"],["セーブ","세-부","세이브"],["武器落としてください","부키 오토시테 쿠다사이","무기 떨궈 주세요"]],
+"막힐 때":[["韓国人です","캉코쿠진데스","한국인이에요"],["日本語あまりできません","니홍고 아마리 데키마셍","일본어 잘 못해요"],["ゆっくり話してください","윳쿠리 하나시테 쿠다사이","천천히 말해 주세요"],["もう一回お願いします","모- 잇카이 오네가이시마스","다시 한번 말해 주세요"],["チャットで書いてください","챳토데 카이테 쿠다사이","채팅으로 써 주세요"],["マイク壊れてます","마이쿠 코와레테마스","마이크가 고장났어요"]],
+"끝인사":[["1回しかできないです","잇카이 시카 데키나이데스","한 판밖에 못 해요"],["ラストです","라스토데스","마지막 판이에요"],["そろそろ落ちます","소로소로 오치마스","이제 나갈게요"],["一緒にできて楽しかったです","잇쇼니 데키테 타노시캇타데스","같이 해서 즐거웠어요"],["またやりましょう","마타 야리마쇼-","또 해요"],["おやすみなさい","오야스미나사이","잘 자요"]]};
+
+/* ---------- state ---------- */
+const st={done:{},gen:{},kset:"hira",qset:"hira",pcat:"인사",qz:null};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+st.done=ls.get("nh-done",{});
+let tts=null,sample=null,db=null,uid=null;
+const today=()=>{const t=new Date();return Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-START)/864e5)+1};
+const fmt=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return (d.getMonth()+1)+"월 "+d.getDate()+"일"};
+const ndone=()=>Object.keys(st.done).length;
+const streak=()=>{let n=today(),c=0;if(!st.done[n])n--;while(n>0&&st.done[n]){c++;n--}return c};
+const lesson=n=>n<=10?L[n-1]:(st.gen[n]||ls.get("nh-l"+n,null));
+
+async function saveDone(){ls.set("nh-done",st.done);if(db&&uid){try{await db.doc("data/users/"+uid+"/progress").set({done:st.done})}catch(e){}}}
+function sayIt(text,btn){
+  if(btn)btn.classList.add("playing");
+  const end=()=>btn&&btn.classList.remove("playing");
+  try{
+    if(tts){tts.speak(text,{language:"ja"}).then(end,end);return}
+    if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=.9;u.onend=end;u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u);return}
+  }catch(e){}
+  end();
+}
+const sbtn=(t,label)=>`<button class="say" data-say="${esc(t)}" aria-label="${esc(label||'발음 듣기')}">${SPK}</button>`;
+const row=x=>`<div class="row"><div><div class="j">${esc(x[0])}</div><div class="r">${esc(x[1])}</div><div class="m">${esc(x[2])}</div></div>${sbtn(x[0])}</div>`;
+const kcell=c=>c==="_"?`<div class="k empty"></div>`:`<button class="k" data-say="${esc(c)}"><b>${esc(c)}</b><span>${esc(rd(c))}</span></button>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById("app");
+
+/* ---------- views ---------- */
+function vHome(){
+  const n=Math.max(1,today()),ls_=lesson(n),glyph=(ls_&&ls_.kana&&ls_.kana[0])||"話",total=Math.max(45,Math.ceil(n/5)*5);
+  let cells="";for(let i=1;i<=total;i++){const d=st.done[i];cells+=`<a class="cell ${d?"done":""} ${i===n?"now":""} ${i>n?"future":""}" href="#day-${i}" aria-label="${i}일차${d?" 완료":""}">${i}${d?`<span class="st" style="transform:rotate(-12deg)">${STAMP}</span>`:""}</a>`}
+  return `<div class="top"><div class="brand"><span>매일 일본어 · 15분</span><span>${esc(fmt(n))}</span></div>
+  <h1>${n}일차</h1><p>일본인 게임 친구와 말하는 일본어</p>
+  <div class="today"><div><small>오늘의 레슨</small><h2>${esc(topic(n))}</h2>
+  ${st.done[n]?`<a class="btn light" href="#day-${n}">다시 보기</a>`:`<a class="btn" href="#day-${n}">레슨 시작</a>`}</div>
+  <div class="hanko jp" aria-hidden="true">${esc(glyph)}</div></div></div>
+  <div class="band"><div class="stats"><div class="stat"><b>${ndone()}</b><span>완료한 레슨</span></div><div class="stat"><b>${streak()}</b><span>연속 일수</span></div><div class="stat"><b>${Math.max(0,45-ndone())}</b><span>남은 기본 과정</span></div></div></div>
+  <div class="band" style="padding-top:0"><h3>출석 도장 카드</h3><div class="stamps">${cells}</div>
+  <p class="note">레슨을 끝내고 '완료'를 누르면 빨간 도장이 찍혀요. 채팅에 '체크'를 보내는 건 아침·저녁 알림용으로 그대로 해 주세요.</p></div>`;
+}
+function vLessons(){
+  const n=today();let h="";
+  for(let i=1;i<=Math.max(45,n);i++){const d=st.done[i];h+=`<a href="#day-${i}"><span class="num ${d?"d":""}">${i}</span><span><b>${esc(topic(i))}</b><small>${esc(fmt(i))}${i<=10?" · 글자 + 회화":""}</small></span>${d?'<span class="tag ok">완료</span>':i===n?'<span class="tag">오늘</span>':i>n?'<span class="tag">예정</span>':'<span class="tag">밀림</span>'}</a>`}
+  return `<div class="top"><div class="brand"><span>레슨 목록</span></div><h1>45일 기본 과정</h1><p>1~10일차는 글자와 첫 회화, 11일차부터는 상황별 회화예요.</p></div><div class="band list">${h}</div>`;
+}
+function vDay(n){
+  const x=lesson(n),prev=n>1?`<a class="btn ghost" href="#day-${n-1}">이전</a>`:"<span></span>",next=`<a class="btn ghost" href="#day-${n+1}">다음</a>`;
+  const head=`<div class="top"><a class="back" href="#lessons">‹ 레슨 목록</a><div class="brand"><span>${n}일차 · ${esc(fmt(n))} · 15분</span></div><h1>${esc(x&&x.t||topic(n))}</h1></div>`;
+  if(!x){
+    return head+`<div class="band"><div class="card"><h3>아직 만들어지지 않은 레슨이에요</h3>
+    ${sample?`<p>이 레슨은 아직 만들어지지 않았어요. 버튼을 누르면 Claude가 이 주제로 15분 레슨을 만들어 저장해요.</p><button class="btn" id="gen" data-n="${n}">레슨 만들기</button><p class="note" id="genmsg"></p>`:`<p>11일차부터의 레슨은 매일 아침 8시 채팅으로 받아요. 이 화면에서 바로 만들려면 Claude 앱에서 이 페이지를 열어 주세요.</p>`}
+    </div><div class="pager">${prev}${next}</div></div>`;
+  }
+  let h=head+'<div class="band">';
+  if(x.kana&&x.kana.length)h+=`<div class="card"><p class="sec">오늘의 글자 · 눌러서 듣기</p><div class="kgrid ${x.kana.length>10?"wide":""}">${x.kana.map(kcell).join("")}</div>${x.note?`<p class="note">${esc(x.note)}</p>`:""}${x.w&&x.w.length?`<p class="sec" style="margin-top:14px">읽기 연습</p>${x.w.map(row).join("")}`:""}</div>`;
+  h+=`<div class="card"><p class="sec">핵심 문장 5개</p>${x.s.map(row).join("")}</div>`;
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><p class="sec" style="margin:0">대화 예시</p><button class="btn ghost" id="playdl" style="min-height:40px">대화 듣기</button></div><div class="chat">${x.dl.map(d=>`<div class="bub ${d[0]==="나"?"me":"you"}"><div class="who">${esc(d[0])}</div><div class="j">${esc(d[1])}</div><div class="r">${esc(d[2])}</div><div class="m">${esc(d[3])}</div></div>`).join("")}</div></div>`;
+  h+=`<div class="point"><p class="sec">포인트</p><div>${esc(x.p)}</div></div>`;
+  h+=`<div class="card"><p class="sec">바꿔 말하기</p>${x.pr.map((p,i)=>`<div class="pr"><b>${i+1}. ${esc(p[0])}</b><div><button class="btn ghost" style="min-height:40px;margin-top:8px" data-reveal="pr${i}">정답 보기</button><div class="ans jp" id="pr${i}" hidden>${esc(p[1])}</div></div></div>`).join("")}</div>`;
+  h+=`<div class="card"><p class="sec">미니 퀴즈</p>${x.q.map((q,i)=>{const o=shuffle(q[1].map((t,k)=>[t,k===q[2]]));return `<div class="q"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${o.map(t=>`<button class="opt jp" data-ok="${t[1]?1:0}">${esc(t[0])}</button>`).join("")}</div></div>`}).join("")}</div>`;
+  h+=`<div class="mission"><p class="sec">오늘의 미션</p><div class="j">${esc(x.m[0])}</div><div class="r" style="color:var(--shu)">${esc(x.m[1])}</div><div class="note">${esc(x.m[2])}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${sbtn(x.m[0])}<button class="btn ghost" data-copy="${esc(x.m[0])}" style="min-height:44px">복사</button></div></div>`;
+  h+=`<div class="donebar">${st.done[n]?`<span class="tag ok" style="font-size:15px;padding:8px 14px">${n}일차 완료</span><button class="btn ghost" id="undo" data-n="${n}">완료 취소</button>`:`<button class="btn" id="done" data-n="${n}">레슨 완료 · 도장 찍기</button>`}</div>`;
+  if(n>10)h+=`<p class="note">Claude가 만든 레슨이에요. 표현이 어색해 보이면 채팅으로 물어봐 주세요.</p>`;
+  return h+`<div class="pager">${prev}${next}</div></div>`;
+}
+function vKana(){
+  const K=st.kset==="kata",cv=s=>K?toK(s):s;
+  const g=rows=>rows.map(r=>[...r].map(c=>kcell(c==="_"?c:cv(c))).join("")).join("");
+  return `<div class="top"><div class="brand"><span>글자표</span></div><h1>${K?"가타카나":"히라가나"}</h1><p>글자를 누르면 발음을 들을 수 있어요.</p></div>
+  <div class="band"><div class="seg"><button data-kset="hira" class="${K?"":"on"}">히라가나</button><button data-kset="kata" class="${K?"on":""}">가타카나</button></div>
+  <div class="card"><p class="sec">기본 글자</p><div class="kgrid">${g(ROWS)}</div></div>
+  <div class="card"><p class="sec">탁음 · 반탁음</p><div class="kgrid">${g(DAKU)}</div></div>
+  <div class="card"><p class="sec">요음</p><div class="kgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">${YO.map(c=>kcell(cv(c))).join("")}</div></div></div>`;
+}
+function newQ(){const set=st.qset==="mix"?(Math.random()<.5?"hira":"kata"):st.qset,c=POOL[Math.random()*POOL.length|0],ch=set==="kata"?toK(c):c,ans=R[c];const others=shuffle([...new Set(POOL.map(x=>R[x]).filter(r=>r!==ans))]).slice(0,3);st.qz={ch,ans,opts:shuffle([ans,...others]),score:st.qz?st.qz.score:0,total:st.qz?st.qz.total:0,best:st.qz?st.qz.best:ls.get("nh-best",0),run:st.qz?st.qz.run:0,answered:false}}
+function vQuiz(){
+  if(!st.qz)newQ();const z=st.qz;
+  return `<div class="top"><div class="brand"><span>글자 퀴즈</span><span id="qsc">${z.score} / ${z.total} 정답</span></div><h1>이 글자는?</h1><p id="qrun">연속 ${z.run}개 · 최고 기록 ${z.best}개</p></div>
+  <div class="band"><div class="seg"><button data-qset="hira" class="${st.qset==="hira"?"on":""}">히라가나</button><button data-qset="kata" class="${st.qset==="kata"?"on":""}">가타카나</button><button data-qset="mix" class="${st.qset==="mix"?"on":""}">섞어서</button></div>
+  <div class="card" style="text-align:center"><div class="big jp">${esc(z.ch)}</div><div class="qopts">${z.opts.map(o=>`<button class="opt" data-qa="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+  <div style="display:flex;justify-content:center;gap:8px;margin-top:14px">${sbtn(z.ch)}<button class="btn" id="nextq">다음 글자</button></div></div></div>`;
+}
+function vPhrases(){
+  return `<div class="top"><div class="brand"><span>표현 모음</span></div><h1>게임할 때 바로 쓰는 말</h1><p>눌러서 듣고, 복사해서 채팅에 붙여 넣으세요.</p></div>
+  <div class="band"><div class="chips">${Object.keys(PH).map(k=>`<button class="chip ${k===st.pcat?"on":""}" data-pcat="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+  <div class="card">${PH[st.pcat].map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) 44px 44px"><div><div class="j">${esc(x[0])}</div><div class="r">${esc(x[1])}</div><div class="m">${esc(x[2])}</div></div>${sbtn(x[0])}<button class="say" data-copy="${esc(x[0])}" aria-label="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button></div>`).join("")}</div></div>`;
+}
+function render(){
+  const h=(location.hash||"#home").slice(1);let tab=h,html;
+  const m=h.match(/^day-(\d{1,3})$/);
+  if(m){html=vDay(Math.max(1,+m[1]));tab="lessons"}
+  else if(h==="lessons")html=vLessons();else if(h==="kana")html=vKana();else if(h==="quiz")html=vQuiz();else if(h==="phrases")html=vPhrases();else{html=vHome();tab="home"}
+  app.innerHTML=html;
+  document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===tab));
+}
+function toast(el,msg){el.textContent=msg;setTimeout(()=>{el.textContent=el.dataset.l||el.textContent},1200)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.say!==undefined){sayIt(t.dataset.say,t.classList.contains("say")?t:null);if(t.classList.contains("k")){document.querySelectorAll(".k.on").forEach(k=>k.classList.remove("on"));t.classList.add("on")}return}
+  if(t.dataset.copy!==undefined){try{await navigator.clipboard.writeText(t.dataset.copy);if(!t.classList.contains("say")){t.dataset.l=t.textContent;toast(t,"복사됨")}}catch(err){}return}
+  if(t.dataset.reveal){const a=document.getElementById(t.dataset.reveal);a.hidden=false;t.remove();return}
+  if(t.dataset.ok!==undefined){const box=t.parentElement;if(box.dataset.done)return;box.dataset.done=1;t.classList.add(t.dataset.ok==="1"?"right":"wrong");if(t.dataset.ok!=="1")box.querySelector('[data-ok="1"]').classList.add("right");return}
+  if(t.dataset.kset){st.kset=t.dataset.kset;render();return}
+  if(t.dataset.qset){st.qset=t.dataset.qset;st.qz=null;newQ();render();return}
+  if(t.dataset.pcat){st.pcat=t.dataset.pcat;render();return}
+  if(t.dataset.qa!==undefined){const z=st.qz;if(z.answered)return;z.answered=true;z.total++;const ok=t.dataset.qa===z.ans;if(ok){z.score++;z.run++;if(z.run>z.best){z.best=z.run;ls.set("nh-best",z.best)}}else z.run=0;
+    document.querySelectorAll("[data-qa]").forEach(b=>{if(b.dataset.qa===z.ans)b.classList.add("right");else if(b===t)b.classList.add("wrong")});document.getElementById("qsc").textContent=z.score+" / "+z.total+" 정답";document.getElementById("qrun").textContent="연속 "+z.run+"개 · 최고 기록 "+z.best+"개";sayIt(z.ch,null);return}
+  if(t.id==="nextq"){newQ();render();return}
+  if(t.id==="done"){const n=+t.dataset.n;st.done[n]=Date.now();await saveDone();render();const c=document.querySelector(".donebar .tag");if(c){c.insertAdjacentHTML("beforebegin",`<span class="stamp-in" style="width:64px;height:64px;display:inline-block">${STAMP}</span>`)}return}
+  if(t.id==="undo"){delete st.done[+t.dataset.n];await saveDone();render();return}
+  if(t.id==="playdl"){const n=+(location.hash.match(/\d+/)||[1])[0],x=lesson(n);if(!x)return;
+    if(tts){tts.speak(x.dl.map(d=>({text:d[1],voice:d[0]==="나"?"airy":"buttery",language:"ja"}))).catch(()=>{})}else{x.dl.forEach(d=>sayIt(d[1]))}return}
+  if(t.id==="gen")generate(+t.dataset.n,t);
+});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+
+async function generate(n,btn){
+  const msg=document.getElementById("genmsg");btn.disabled=true;btn.innerHTML='<span class="spin"></span> 만드는 중…';
+  const prompt=`한국어가 모국어인 일본어 입문자 대학생을 위한 15분짜리 일본어 회화 레슨을 만들어 주세요. 이 학생은 발로란트를 일본인 플레이어와 파티로 하고, 일본인 디스코드 서버에서 대화하는 것이 목표예요. 시험 공부가 아니라 실제로 말하고 채팅할 문장 위주로 만들어요.
+${n}일차 주제: ${topic(n)}
+지금까지 배운 것: 히라가나·가타카나, 인사, 자기소개, 고마워·미안해, 맞장구, 좋아하는 것 말하기${n>11?", 그리고 11~"+(n-1)+"일차 주제: "+TOP.slice(0,Math.min(34,n-11)).join(", "):""}.
+규칙: 읽는 법은 한국어 발음으로, 장음은 '-'로 표기. 설명은 한국어로 짧게. 일본어 표기와 읽는 법이 정확한지 꼭 확인.
+JSON 객체 하나만 출력하세요. 형식:
+{"t":"짧은 제목","s":[["일본어","읽는 법","뜻"] 5개],"dl":[["친구 또는 나","일본어","읽는 법","뜻"] 4~6줄, 일본인 게임 친구와의 대화],"p":"문법이나 말투 포인트 2~3문장","pr":[["연습 문제","정답 (읽는 법)"] 2개],"q":[["퀴즈 질문",["보기1","보기2","보기3","보기4"],정답 인덱스] 3개],"m":["오늘 게임에서 써 볼 일본어 문장","읽는 법","뜻"]}`;
+  try{
+    let v=await sample.json(prompt,{modelTier:"default"});
+    if(typeof v==="string")v=JSON.parse(v);
+    const ok=v&&Array.isArray(v.s)&&Array.isArray(v.dl)&&Array.isArray(v.q)&&Array.isArray(v.pr)&&Array.isArray(v.m);
+    if(!ok)throw {code:"shape"};
+    v.kana=[];v.w=[];v.t=String(v.t||topic(n));
+    st.gen[n]=v;ls.set("nh-l"+n,v);
+    if(db&&uid){try{await db.doc("data/users/"+uid+"/lesson-"+n).set({v:JSON.stringify(v)})}catch(e){}}
+    render();
+  }catch(err){
+    btn.disabled=false;btn.textContent="다시 시도";
+    msg.textContent=err&&err.code==="rate_limited"?"요청이 많아요. 잠시 후 다시 눌러 주세요.":err&&err.code==="not_granted"?"레슨 만들기 권한이 꺼져 있어요.":"레슨을 만들지 못했어요. 다시 시도해 주세요.";
+  }
+}
+
+/* ---------- capabilities ---------- */
+render();
+const use=name=>window.claude&&typeof window.claude.use==="function"?window.claude.use(name).catch(()=>null):Promise.resolve(null);
+use("tts").then(v=>{tts=v});
+use("sample").then(v=>{sample=v;if(/^#day-\d+/.test(location.hash))render()});
+(async()=>{
+  try{
+    const [d,u]=await Promise.all([use("db"),use("user")]);if(!d||!u)return;
+    const id=await u.id();if(!id)return;db=d;uid=id;
+    const timer=new Promise(r=>setTimeout(()=>r(null),10000));
+    const s=await Promise.race([d.doc("data/users/"+id+"/progress").get(),timer]);
+    const v=s&&typeof s.data==="function"?s.data():s;
+    if(v&&v.done&&typeof v.done==="object"){let changed=false;for(const k of Object.keys(v.done)){if(!st.done[k]){st.done[k]=v.done[k];changed=true}}
+      if(Object.keys(st.done).length>Object.keys(v.done).length)saveDone();
+      if(changed){ls.set("nh-done",st.done);render()}}
+    else if(ndone())saveDone();
+    const m=location.hash.match(/^#day-(\d+)$/);const n=m?+m[1]:0;
+    if(n>10&&!lesson(n)){const g=await d.doc("data/users/"+id+"/lesson-"+n).get();const gv=g&&typeof g.data==="function"?g.data():g;if(gv&&gv.v){st.gen[n]=JSON.parse(gv.v);render()}}
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
